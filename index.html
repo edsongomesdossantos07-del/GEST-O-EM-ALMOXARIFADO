@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Almoxarifado • Gestão</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #eae6df;
@@ -91,39 +90,6 @@
 
     .header-title h1 { font-size: 1.25rem; font-weight: 900; color: #1e3a8a; }
     .header-title p { font-size: 0.78rem; color: var(--muted); font-weight: 800; }
-
-    .cloud-status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 900;
-      border: 1.5px solid #94a3b8;
-      background: #f1f5f9;
-      color: #0f172a;
-    }
-    .cloud-status-pill.synced {
-      background: #dcfce7;
-      border-color: #16a34a;
-      color: #14532d;
-    }
-    .cloud-status-pill.pending {
-      background: #fef08a;
-      border-color: #ca8a04;
-      color: #713f12;
-    }
-    .cloud-status-pill.offline {
-      background: #e2e8f0;
-      border-color: #64748b;
-      color: #334155;
-    }
-    .cloud-status-pill.error {
-      background: #fecaca;
-      border-color: #dc2626;
-      color: #7f1d1d;
-    }
 
     .header-update-info {
       font-size: 0.75rem;
@@ -1448,6 +1414,13 @@
       color: var(--muted);
     }
 
+    .backup-actions-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     .modal-body-scroll {
       overflow-y: auto;
       max-height: 50vh;
@@ -1546,7 +1519,6 @@
           <h1>📦 ALMOXARIFADO</h1>
           <p id="currentActiveTabLabel">REGISTRO DE SAÍDAS</p>
         </div>
-        <span class="cloud-status-pill offline" id="cloudStatusBadge" onclick="openCloudAccountModal()" style="cursor:pointer;" title="Configurar conta e sincronização">☁️ MODO LOCAL</span>
       </div>
 
       <div class="header-update-info" id="headerUpdateBox">
@@ -1555,8 +1527,6 @@
       </div>
 
       <div class="header-actions">
-        <button class="btn btn-outline btn-sm" id="btnHeaderAccount" onclick="openCloudAccountModal()">🔐 Conta / Nuvem</button>
-        <button class="btn btn-outline btn-sm" id="btnHeaderSyncNow" onclick="syncWithCloud(true)">🔄 Sincronizar</button>
         <button class="btn btn-primary" id="btnHeaderNewMaterial" style="display:none;" onclick="openCatalogModal()">➕ Novo Material</button>
         <button class="btn btn-purple" id="btnHeaderNewDist" style="display:none;" onclick="openDistModal()">🏢 + Distribuidora</button>
         <button class="btn btn-outline" onclick="exportBackup()">💾 Backup</button>
@@ -1625,58 +1595,6 @@
   </main>
 
   <datalist id="employeesDatalist"></datalist>
-
-  <!-- Modal Conta Supabase & Sincronização Offline-First -->
-  <div class="modal-backdrop" id="cloudAccountModal">
-    <div class="modal">
-      <div class="modal-header-row">
-        <h3>☁️ CONTA SUPABASE & SINCRONIZAÇÃO</h3>
-        <button type="button" class="modal-close-btn" onclick="closeCloudAccountModal()" title="Fechar">✕</button>
-      </div>
-
-      <div class="backup-meta-box" id="cloudSessionSummary">
-        MODO LOCAL ATIVO (INDEXEDDB). VOCÊ PODE USAR OFFLINE E CONECTAR SUA CONTA QUANDO QUISER.
-      </div>
-
-      <div class="modal-field">
-        <label>Supabase Project URL</label>
-        <input type="text" id="sbProjectUrl" placeholder="https://SEU-PROJETO.supabase.co" />
-      </div>
-      <div class="modal-field">
-        <label>Supabase Anon Public Key</label>
-        <input type="text" id="sbAnonKey" placeholder="eyJhbGciOi..." />
-      </div>
-      <div style="margin-bottom: 12px; display: flex; justify-content: flex-end;">
-        <button type="button" class="btn btn-light btn-sm" onclick="saveSupabaseConfigFromModal()">💾 Salvar Credenciais</button>
-      </div>
-
-      <div id="cloudAuthLoggedOutBox" style="border-top: 2px solid var(--border); padding-top: 12px;">
-        <div class="modal-field">
-          <label>E-mail da Conta</label>
-          <input type="email" id="sbEmailInput" placeholder="seu-email@empresa.com" />
-        </div>
-        <div class="modal-field">
-          <label>Senha</label>
-          <input type="password" id="sbPasswordInput" placeholder="Sua senha" />
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="signInWithSupabase()">🔑 Entrar</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="signUpWithSupabase()">✨ Criar Conta</button>
-        </div>
-      </div>
-
-      <div id="cloudAuthLoggedInBox" style="display: none; border-top: 2px solid var(--border); padding-top: 12px;">
-        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          <button type="button" class="btn btn-success btn-sm" onclick="syncWithCloud(true)">🔄 Sincronizar Agora</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="signOutSupabase()">🚪 Sair da Conta</button>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-light" onclick="closeCloudAccountModal()">Fechar</button>
-      </div>
-    </div>
-  </div>
 
   <!-- Modal para Devolver Sobra de Material -->
   <div class="modal-backdrop" id="returnMaterialModal">
@@ -1780,7 +1698,7 @@
         <button type="button" class="modal-close-btn" onclick="closeConfirmRestoreModal()" title="Cancelar">✕</button>
       </div>
       <p style="font-size: 0.88rem; font-weight: 800; color: var(--text); line-height: 1.4;">
-        ISSO SUBSTITUIRÁ OS DADOS ATUAIS DO INDEXEDDB PELO CONTEÚDO DO BACKUP:
+        ISSO SUBSTITUIRÁ OS DADOS ATUAIS PELO CONTEÚDO DO BACKUP:
       </p>
       <div class="backup-meta-box" id="restoreSummaryBox" style="margin-top: 10px;"></div>
       <div class="modal-footer">
@@ -1994,9 +1912,17 @@
         <button type="button" class="modal-close-btn" onclick="closeBackupModal()" title="Fechar">✕</button>
       </div>
       <div class="backup-meta-box" id="backupStatusInfo">ÚLTIMO BACKUP: NUNCA REALIZADO</div>
+      <div class="backup-meta-box" id="backupSizeInfo" style="background:#eff6ff; border-color:#93c5fd; color:#1e3a8a;"></div>
+      <div class="backup-actions-grid">
+        <button type="button" class="btn btn-success btn-sm" style="flex:1 1 140px;" onclick="downloadBackupFile(true)">⬇️ Baixar .JSON (Com Fotos)</button>
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1 1 140px;" onclick="prepareLightBackupText()">⚡ Só Dados (Sem Fotos)</button>
+      </div>
       <div class="modal-field">
-        <label>Copie o código abaixo (já inclui os dados do IndexedDB e as imagens anexadas para troca de celular):</label>
-        <textarea id="backupTextarea" readonly></textarea>
+        <div class="field-label-row">
+          <label for="backupTextarea">Código JSON (recomendado baixar o arquivo .JSON quando houver várias fotos para não fechar ao colar):</label>
+          <button type="button" class="btn-inline-clear" id="btnLoadFullBackupText" onclick="prepareFullBackupText()">📄 Ver Texto Completo</button>
+        </div>
+        <textarea id="backupTextarea" readonly placeholder="Clique em 'Baixar .JSON (Com Fotos)' para salvar o arquivo com segurança, ou use 'Só Dados (Sem Fotos)' para colar rápido..."></textarea>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-primary" onclick="copyBackupText()">📋 Copiar Texto</button>
@@ -2088,345 +2014,11 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // =========================================================================
-    // CONFIGURAÇÃO SUPABASE (OPCIONAL VIA CÓDIGO OU PELA MODAL "CONTA / NUVEM")
-    // =========================================================================
-    const DEFAULT_SUPABASE_URL = '';
-    const DEFAULT_SUPABASE_ANON_KEY = '';
-    const SUPABASE_TABLE = 'user_warehouse_state';
-    const SB_CONFIG_STORAGE_KEY = 'almoxarifado_sb_config_v1';
-    const SB_SYNC_META_KEY = 'almoxarifado_sb_sync_v1';
-
-    let supabaseClient = null;
-    let currentSupabaseUser = null;
-    let hasPendingCloudSync = false;
-    let lastLocalChangeIso = null;
-    let lastCloudSyncAt = null;
-    let isSyncingCloud = false;
-
-    function getSupabaseConfig() {
-      try {
-        const raw = localStorage.getItem(SB_CONFIG_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            url: String(parsed.url || DEFAULT_SUPABASE_URL || '').trim(),
-            anonKey: String(parsed.anonKey || DEFAULT_SUPABASE_ANON_KEY || '').trim()
-          };
-        }
-      } catch (e) {}
-      return {
-        url: DEFAULT_SUPABASE_URL.trim(),
-        anonKey: DEFAULT_SUPABASE_ANON_KEY.trim()
-      };
-    }
-
-    function persistSupabaseConfig(url, anonKey) {
-      localStorage.setItem(SB_CONFIG_STORAGE_KEY, JSON.stringify({
-        url: String(url || '').trim(),
-        anonKey: String(anonKey || '').trim()
-      }));
-      initSupabaseClient();
-    }
-
-    function loadSyncMetaFromStorage() {
-      try {
-        const raw = localStorage.getItem(SB_SYNC_META_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        hasPendingCloudSync = Boolean(parsed.hasPendingCloudSync);
-        lastLocalChangeIso = parsed.lastLocalChangeIso || null;
-        lastCloudSyncAt = parsed.lastCloudSyncAt || null;
-      } catch (e) {}
-    }
-
-    function saveSyncMetaToStorage() {
-      try {
-        localStorage.setItem(SB_SYNC_META_KEY, JSON.stringify({
-          hasPendingCloudSync,
-          lastLocalChangeIso,
-          lastCloudSyncAt
-        }));
-      } catch (e) {}
-    }
-
-    function updateCloudStatusBadge(customState = null) {
-      const badge = document.getElementById('cloudStatusBadge');
-      const summary = document.getElementById('cloudSessionSummary');
-      const loggedOutBox = document.getElementById('cloudAuthLoggedOutBox');
-      const loggedInBox = document.getElementById('cloudAuthLoggedInBox');
-      if (!badge) return;
-
-      const isOnline = navigator.onLine !== false;
-      badge.className = 'cloud-status-pill';
-
-      if (customState === 'syncing' || isSyncingCloud) {
-        badge.classList.add('pending');
-        badge.textContent = '🔄 SINCRONIZANDO...';
-      } else if (customState === 'error') {
-        badge.classList.add('error');
-        badge.textContent = '⚠️ ERRO NUVEM';
-      } else if (!currentSupabaseUser) {
-        badge.classList.add('offline');
-        badge.textContent = isOnline ? '☁️ CONTA DESCONECTADA' : '📴 OFFLINE (LOCAL)';
-      } else if (!isOnline) {
-        badge.classList.add('offline');
-        badge.textContent = hasPendingCloudSync ? '📴 OFFLINE • PENDENTE' : '📴 OFFLINE • SALVO';
-      } else if (hasPendingCloudSync) {
-        badge.classList.add('pending');
-        badge.textContent = '⏳ PENDENTE NUVEM';
-      } else {
-        badge.classList.add('synced');
-        badge.textContent = '☁️ SINCRONIZADO';
-      }
-
-      if (summary) {
-        const cfg = getSupabaseConfig();
-        const hasCfg = Boolean(cfg.url && cfg.anonKey);
-        const userLine = currentSupabaseUser
-          ? `CONTA LOGADA: <strong>${escapeHtml(currentSupabaseUser.email || currentSupabaseUser.id)}</strong>`
-          : `MODO: <strong>OFFLINE-FIRST (INDEXEDDB)</strong> • ${hasCfg ? 'Credenciais salvas' : 'Credenciais não configuradas'}`;
-        const pendingLine = hasPendingCloudSync
-          ? `ALTERAÇÕES LOCAIS AGUARDANDO ENVIO À NUVEM`
-          : `DADOS LOCAIS ALINHADOS`;
-        const lastSyncLine = lastCloudSyncAt ? `ÚLTIMA SYNC: ${escapeHtml(lastCloudSyncAt)}` : `ÚLTIMA SYNC: AINDA NÃO REALIZADA`;
-        summary.innerHTML = `<div>${userLine}</div><div style="margin-top:4px;">${pendingLine} • ${lastSyncLine}</div>`;
-      }
-
-      if (loggedOutBox && loggedInBox) {
-        loggedOutBox.style.display = currentSupabaseUser ? 'none' : 'block';
-        loggedInBox.style.display = currentSupabaseUser ? 'block' : 'none';
-      }
-    }
-
-    function initSupabaseClient() {
-      const cfg = getSupabaseConfig();
-      if (!cfg.url || !cfg.anonKey || !window.supabase || typeof window.supabase.createClient !== 'function') {
-        supabaseClient = null;
-        updateCloudStatusBadge();
-        return null;
-      }
-
-      supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true
-        }
-      });
-
-      if (!supabaseClient._authListenerAttached) {
-        supabaseClient._authListenerAttached = true;
-        supabaseClient.auth.onAuthStateChange(async (event, session) => {
-          currentSupabaseUser = session && session.user ? session.user : null;
-          updateCloudStatusBadge();
-          if (currentSupabaseUser && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
-            if (navigator.onLine !== false) {
-              await syncWithCloud(false);
-            }
-          }
-        });
-      }
-
-      updateCloudStatusBadge();
-      return supabaseClient;
-    }
-
-    function openCloudAccountModal() {
-      const cfg = getSupabaseConfig();
-      document.getElementById('sbProjectUrl').value = cfg.url;
-      document.getElementById('sbAnonKey').value = cfg.anonKey;
-      updateCloudStatusBadge();
-      document.getElementById('cloudAccountModal').classList.add('open');
-    }
-
-    function closeCloudAccountModal() {
-      document.getElementById('cloudAccountModal').classList.remove('open');
-    }
-
-    function saveSupabaseConfigFromModal() {
-      const url = document.getElementById('sbProjectUrl').value.trim();
-      const anonKey = document.getElementById('sbAnonKey').value.trim();
-      if (!url || !anonKey) {
-        return alert('INFORME A SUPABASE PROJECT URL E A ANON PUBLIC KEY.');
-      }
-      persistSupabaseConfig(url, anonKey);
-      showToast('CREDENCIAIS DO SUPABASE SALVAS!');
-    }
-
-    async function signInWithSupabase() {
-      const url = document.getElementById('sbProjectUrl').value.trim();
-      const anonKey = document.getElementById('sbAnonKey').value.trim();
-      if (url && anonKey) {
-        persistSupabaseConfig(url, anonKey);
-      }
-      const client = supabaseClient || initSupabaseClient();
-      if (!client) {
-        return alert('CONFIGURAÇÃO DO SUPABASE INCOMPLETA.');
-      }
-
-      const email = document.getElementById('sbEmailInput').value.trim();
-      const password = document.getElementById('sbPasswordInput').value;
-      if (!email || !password) {
-        return alert('PREENCHA E-MAIL E SENHA.');
-      }
-
-      const { data, error } = await client.auth.signInWithPassword({ email, password });
-      if (error) {
-        updateCloudStatusBadge('error');
-        return alert('ERRO AO ENTRAR: ' + error.message);
-      }
-
-      currentSupabaseUser = data && data.user ? data.user : null;
-      updateCloudStatusBadge();
-      showToast('LOGIN REALIZADO COM SUCESSO!');
-      await syncWithCloud(true);
-    }
-
-    async function signUpWithSupabase() {
-      const url = document.getElementById('sbProjectUrl').value.trim();
-      const anonKey = document.getElementById('sbAnonKey').value.trim();
-      if (url && anonKey) {
-        persistSupabaseConfig(url, anonKey);
-      }
-      const client = supabaseClient || initSupabaseClient();
-      if (!client) {
-        return alert('CONFIGURAÇÃO DO SUPABASE INCOMPLETA.');
-      }
-
-      const email = document.getElementById('sbEmailInput').value.trim();
-      const password = document.getElementById('sbPasswordInput').value;
-      if (!email || !password) {
-        return alert('PREENCHA E-MAIL E SENHA PARA CADASTRAR.');
-      }
-
-      const { data, error } = await client.auth.signUp({ email, password });
-      if (error) {
-        updateCloudStatusBadge('error');
-        return alert('ERRO AO CADASTRAR: ' + error.message);
-      }
-
-      if (data && data.session && data.user) {
-        currentSupabaseUser = data.user;
-        updateCloudStatusBadge();
-        showToast('CONTA CRIADA E CONECTADA!');
-        await syncWithCloud(true);
-      } else {
-        showToast('CONTA CRIADA! VERIFIQUE SEU E-MAIL SE A CONFIRMAÇÃO ESTIVER ATIVA.');
-      }
-    }
-
-    async function signOutSupabase() {
-      if (supabaseClient) {
-        await supabaseClient.auth.signOut();
-      }
-      currentSupabaseUser = null;
-      updateCloudStatusBadge();
-      showToast('VOCÊ SAIU DA CONTA (DADOS LOCAIS MANTIDOS).');
-    }
-
-    async function syncWithCloud(showFeedback = true) {
-      const client = supabaseClient || initSupabaseClient();
-      if (!client) {
-        if (showFeedback) openCloudAccountModal();
-        return;
-      }
-
-      if (!currentSupabaseUser) {
-        const { data } = await client.auth.getSession();
-        currentSupabaseUser = data && data.session && data.session.user ? data.session.user : null;
-      }
-
-      if (!currentSupabaseUser) {
-        if (showFeedback) {
-          showToast('ENTRE COM SUA CONTA PARA SINCRONIZAR.');
-          openCloudAccountModal();
-        }
-        return;
-      }
-
-      if (navigator.onLine === false) {
-        updateCloudStatusBadge();
-        if (showFeedback) showToast('SEM INTERNET: ALTERAÇÕES SALVAS NO INDEXEDDB.');
-        return;
-      }
-
-      if (isSyncingCloud) return;
-      isSyncingCloud = true;
-      updateCloudStatusBadge('syncing');
-
-      try {
-        const localSnapshot = buildLightweightStateSnapshot();
-        const localUpdatedMs = lastLocalChangeIso ? new Date(lastLocalChangeIso).getTime() : 0;
-
-        const { data: remoteRow, error: fetchError } = await client
-          .from(SUPABASE_TABLE)
-          .select('state_json, client_updated_at, updated_at')
-          .eq('user_id', currentSupabaseUser.id)
-          .maybeSingle();
-
-        if (fetchError) throw fetchError;
-
-        const remoteUpdatedMs = remoteRow && remoteRow.client_updated_at
-          ? new Date(remoteRow.client_updated_at).getTime()
-          : (remoteRow && remoteRow.updated_at ? new Date(remoteRow.updated_at).getTime() : 0);
-
-        if (remoteRow && remoteRow.state_json && remoteUpdatedMs > localUpdatedMs && !hasPendingCloudSync) {
-          const imp = remoteRow.state_json;
-          if (Array.isArray(imp.orders)) orders = imp.orders;
-          if (Array.isArray(imp.catalog)) catalog = imp.catalog;
-          if (Array.isArray(imp.distributors)) distributors = imp.distributors;
-          if (Array.isArray(imp.savedLists)) savedLists = imp.savedLists;
-          if (Array.isArray(imp.outputRecords)) outputRecords = imp.outputRecords;
-          if (Array.isArray(imp.notedOutputRecords)) notedOutputRecords = imp.notedOutputRecords;
-          if (Array.isArray(imp.toolLoans)) toolLoans = imp.toolLoans;
-          if (Array.isArray(imp.trashBin)) trashBin = imp.trashBin;
-          if (imp.systemMeta && typeof imp.systemMeta === 'object') {
-            systemMeta = { ...systemMeta, ...imp.systemMeta };
-          }
-          await saveMainStateToIndexedDb(buildLightweightStateSnapshot());
-          updateHeaderMeta();
-          updateDatalistsAndFilters();
-          checkCriticalStockAlerts();
-          render();
-          if (showFeedback) showToast('DADOS ATUALIZADOS DA NUVEM!');
-        } else {
-          const stampIso = lastLocalChangeIso || new Date().toISOString();
-          const { error: upsertError } = await client
-            .from(SUPABASE_TABLE)
-            .upsert({
-              user_id: currentSupabaseUser.id,
-              state_json: localSnapshot,
-              client_updated_at: stampIso,
-              updated_at: new Date().toISOString()
-            }, { onConflict: 'user_id' });
-
-          if (upsertError) throw upsertError;
-          hasPendingCloudSync = false;
-          if (showFeedback) showToast('SINCRONIZADO COM A NUVEM!');
-        }
-
-        lastCloudSyncAt = getCurrentDateTimeBr();
-        saveSyncMetaToStorage();
-      } catch (err) {
-        updateCloudStatusBadge('error');
-        if (showFeedback) {
-          showToast('FALHA NA NUVEM — MANTIDO NO INDEXEDDB.');
-        }
-      } finally {
-        isSyncingCloud = false;
-        updateCloudStatusBadge();
-      }
-    }
-
     const OFFLINE_CACHE_NAME = 'almoxarifado-offline-cache-v1';
 
     function notifyConnectionChange() {
       const isOnline = navigator.onLine !== false;
-      updateCloudStatusBadge();
       showToast(isOnline ? 'LIGAÇÃO RESTABELECIDA!' : 'MODO OFFLINE ATIVO — DADOS SALVOS LOCALMENTE');
-      if (isOnline && currentSupabaseUser && hasPendingCloudSync) {
-        syncWithCloud(false);
-      }
     }
 
     function registerOfflineServiceWorker() {
@@ -2627,11 +2219,6 @@
 
     async function saveMainStateToIndexedDb(snapshot = null) {
       const payload = snapshot || buildLightweightStateSnapshot();
-      lastLocalChangeIso = new Date().toISOString();
-      hasPendingCloudSync = true;
-      saveSyncMetaToStorage();
-      updateCloudStatusBadge();
-
       const db = await openPhotosDb();
       if (!db) return false;
       return new Promise((resolve) => {
@@ -3815,9 +3402,6 @@
 
     async function persistOnly() {
       await saveMainStateToIndexedDb();
-      if (currentSupabaseUser && navigator.onLine !== false) {
-        syncWithCloud(false);
-      }
     }
 
     function filterToCriticalFromBanner() {
@@ -4987,8 +4571,8 @@
         orders.forEach(o => {
           if (o.status === currentStatus && o.distributor === targetDist) {
             o.status = nextStatus;
-            
-            if (nextStatus === 'historico') {
+
+            if (nextStatus === 'vir' || nextStatus === 'historico') {
               catalog.forEach(c => {
                 if (c.name.toLowerCase() === o.name.toLowerCase() && c.distributor.toLowerCase() === o.distributor.toLowerCase()) {
                   c.currentStock = (parseFloat(c.currentStock) || 0) + (parseFloat(o.qty) || 0);
@@ -5000,7 +4584,11 @@
             o.updatedAt = new Date().toLocaleDateString('pt-BR');
           }
         });
-        showToast(`ITENS MOVIDOS E ESTOQUE ATUALIZADO AUTOMATICAMENTE!`);
+        showToast(
+          nextStatus === 'vir'
+            ? `ITENS DE ${targetDist} ENVIADOS PARA CONFIRMADOS E ESTOQUE ATUALIZADO!`
+            : `ITENS MOVIDOS E ESTOQUE ATUALIZADO AUTOMATICAMENTE!`
+        );
       }
 
       await persistOnly();
@@ -5465,11 +5053,12 @@
       return attached;
     }
 
-    function buildBackupPayload() {
-      const attachedPhotos = collectAttachedPhotosForBackup();
+    function buildBackupPayload(includePhotos = true) {
+      const attachedPhotos = includePhotos ? collectAttachedPhotosForBackup() : {};
       return JSON.stringify({
         app: 'almoxarifado',
         storageBackend: 'indexeddb',
+        includesPhotos: Boolean(includePhotos),
         exportedAt: new Date().toISOString(),
         orders,
         catalog,
@@ -5484,6 +5073,25 @@
       }, null, 2);
     }
 
+    function formatByteSize(bytes) {
+      if (!bytes || bytes <= 0) return '0 KB';
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function updateBackupSizeBanner() {
+      const sizeEl = document.getElementById('backupSizeInfo');
+      if (!sizeEl) return;
+      const stats = getStorageUsageStats();
+      const fullPayload = buildBackupPayload(true);
+      const fullBytes = fullPayload.length;
+      const lightBytes = buildBackupPayload(false).length;
+      sizeEl.innerHTML = `
+        <div>📦 COMPLETO (COM ${stats.photosCount} FOTOS): <strong>${formatByteSize(fullBytes)}</strong> • ⚡ SÓ DADOS: <strong>${formatByteSize(lightBytes)}</strong></div>
+        <div style="margin-top:3px; font-size:0.74rem;">${stats.photosCount > 0 ? 'DICA: Para backups com várias fotos, toque em "Baixar .JSON" em vez de colar texto gigante.' : 'Pronto para baixar ou copiar.'}</div>
+      `;
+    }
+
     async function markBackupCompletedNow() {
       systemMeta.lastBackupAt = getCurrentDateTimeBr();
       systemMeta.lastBackupIso = new Date().toISOString();
@@ -5492,12 +5100,80 @@
       updateBackupReminderBanner();
     }
 
+    async function downloadBackupFile(includePhotos = true) {
+      const data = buildBackupPayload(includePhotos);
+      const blob = new Blob([data], { type: 'application/json;charset=utf-8' });
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      const fileName = includePhotos
+        ? `backup_almoxarifado_completo_${dateStamp}.json`
+        : `backup_almoxarifado_dados_${dateStamp}.json`;
+
+      await markBackupCompletedNow();
+
+      try {
+        const jsonFile = new File([blob], fileName, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [jsonFile] }) && typeof navigator.share === 'function') {
+          await navigator.share({
+            title: fileName,
+            text: `Backup do Almoxarifado (${fileName})`,
+            files: [jsonFile]
+          });
+          showToast(`PARTILHA DO FICHEIRO ${fileName} CONCLUÍDA!`);
+          return;
+        }
+      } catch (shareErr) {
+        if (shareErr && shareErr.name === 'AbortError') {
+          showToast('PARTILHA CANCELADA.');
+          return;
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      showToast(`SOLICITADO DOWNLOAD DE ${fileName}. SE NÃO APARECER EM DOWNLOADS, ABRA O ARQUIVO NO NAVEGADOR PADRÃO.`);
+    }
+
+    function prepareLightBackupText() {
+      const ta = document.getElementById('backupTextarea');
+      if (!ta) return;
+      ta.value = buildBackupPayload(false);
+      showToast('BACKUP LEVE (SEM FOTOS) GERADO NO CAMPO!');
+    }
+
+    function prepareFullBackupText() {
+      const ta = document.getElementById('backupTextarea');
+      if (!ta) return;
+      const fullText = buildBackupPayload(true);
+      if (fullText.length > 1500000) {
+        const proceed = confirm(`ESTE BACKUP TEM ${formatByteSize(fullText.length)} POR CAUSA DAS FOTOS. COLAR UM TEXTO DESSE TAMANHO PODE FECHAR OUTROS APLICATIVOS. RECOMENDAMOS USAR "BAIXAR .JSON". DESEJA CARREGAR O TEXTO MESMO ASSIM?`);
+        if (!proceed) return;
+      }
+      ta.value = fullText;
+      showToast('TEXTO COMPLETO CARREGADO.');
+    }
+
     function exportBackup() {
-      const data = buildBackupPayload();
-      document.getElementById('backupTextarea').value = data;
       updateBackupModalInfo();
+      updateBackupSizeBanner();
+      const ta = document.getElementById('backupTextarea');
+      const fullText = buildBackupPayload(true);
+      if (fullText.length <= 400000) {
+        ta.value = fullText;
+        showToast('BACKUP COM DADOS E IMAGENS DO INDEXEDDB PRONTO!');
+      } else {
+        ta.value = '';
+        ta.placeholder = `Backup grande (${formatByteSize(fullText.length)} com fotos). Toque em "Baixar .JSON (Com Fotos)" para salvar sem travar, ou em "Só Dados (Sem Fotos)" para colar rápido.`;
+        showToast('BACKUP GRANDE PRONTO — USE "BAIXAR .JSON" PARA EVITAR TRAVAR!');
+      }
       document.getElementById('backupModal').classList.add('open');
-      showToast('BACKUP COM DADOS E IMAGENS DO INDEXEDDB PRONTO!');
     }
 
     function closeBackupModal() {
@@ -5506,7 +5182,15 @@
 
     function copyBackupText() {
       const ta = document.getElementById('backupTextarea');
-      const textToCopy = ta.value;
+      let textToCopy = ta.value;
+      if (!textToCopy || !textToCopy.trim()) {
+        const fullText = buildBackupPayload(true);
+        if (fullText.length > 1500000) {
+          return alert(`O BACKUP COM FOTOS TEM ${formatByteSize(fullText.length)} E PODE FAZER O APLICATIVO FECHAR AO COLAR. USE O BOTÃO "⬇️ BAIXAR .JSON (COM FOTOS)" OU "⚡ SÓ DADOS (SEM FOTOS)".`);
+        }
+        ta.value = fullText;
+        textToCopy = fullText;
+      }
       ta.select();
 
       navigator.clipboard.writeText(textToCopy).then(async () => {
@@ -5968,8 +5652,6 @@
             const isChecked = !!activeOrder;
             const currentQty = activeOrder ? activeOrder.qty : 1;
 
-            const escapedDistJs = escapeHtml(m.distributor).replace(/'/g, "\\'");
-
             return `
               <div class="offer-row ${isCheapest ? 'cheapest' : ''} ${isChecked ? 'in-cart' : ''}">
                 <div class="offer-left">
@@ -6037,7 +5719,7 @@
         const totalTab = filtered.reduce((acc, item) => acc + getOrderTotal(item), 0);
         totalBanner.textContent = `TOTAL: ${formatCurrency(totalTab)}`;
 
-        if (currentTab === 'historico' && histItems.length > 0) {
+        if (currentTab === 'historico' && filtered.length > 0) {
           extraActions.innerHTML = `<button class="btn btn-danger btn-sm" onclick="clearHistory()">🗑️ LIMPAR HISTÓRICO</button>`;
         }
 
@@ -6046,118 +5728,71 @@
           return;
         }
 
-        const isPedidoTab = (currentTab === 'pedido');
-        const isVirTab = (currentTab === 'vir');
-        const isPagamentoTab = (currentTab === 'pagamento');
-
-        const vividCardClass = isPedidoTab
-          ? 'card-vivid-pedido'
-          : (isVirTab ? 'card-vivid-vir' : (isPagamentoTab ? 'card-vivid-pagamento' : ''));
-
         container.innerHTML = `<div class="items-list">` + filtered.map(item => {
-          const totalItem = getOrderTotal(item);
+          const tot = getOrderTotal(item);
           const itemImg = getMaterialImage(item.name, item.distributor, item.image, item.imageRef);
-          const sentAt = isPedidoTab ? getDistributorSentInfo(item.distributor) : '';
-          let buttonsHtml = '';
-          if (currentTab === 'pedido') {
-            buttonsHtml = `<button class="btn btn-primary btn-sm" onclick="moveOrder('${item.id}', 'pagamento')">💰 ENVIAR P/ PAGAMENTO</button>`;
-          } else if (currentTab === 'pagamento') {
-            buttonsHtml = `<button class="btn btn-success btn-sm" onclick="moveOrder('${item.id}', 'vir')">✅ CONFIRMAR RECEBIMENTO</button>`;
-          } else if (currentTab === 'vir') {
-            buttonsHtml = `<button class="btn btn-success btn-sm" onclick="moveOrder('${item.id}', 'historico')">💰 MARCAR COMO PAGO</button>`;
-          } else {
-            buttonsHtml = `<span class="ok-pill">✓ PAGO</span>`;
-          }
-
           const thumbHtml = itemImg
             ? `<img src="${itemImg}" class="order-item-thumb" onclick="openImageModal('${itemImg}', '${escapeHtml(item.name).replace(/'/g, "\\'")}')" title="Ver foto">`
+            : `<span style="font-size:1.35rem;">📦</span>`;
+
+          let actionButtons = '';
+          let cardToneClass = '';
+          let sentPillHtml = '';
+          if (currentTab === 'pedido') {
+            cardToneClass = 'card-vivid-pedido';
+            const sentAt = getDistributorSentInfo(item.distributor) || item.whatsappSentAt || '';
+            if (sentAt) {
+              sentPillHtml = `<span class="wpp-item-sent-pill">✓ ENVIADO (${escapeHtml(sentAt)})</span>`;
+            }
+            actionButtons = `
+              <button class="btn btn-edit btn-sm" onclick="openEditOrderModal('${item.id}')">✏️ QTD</button>
+              <button class="btn btn-success btn-sm" onclick="moveOrder('${item.id}', 'pagamento')">💰 PAGAR</button>
+            `;
+          } else if (currentTab === 'pagamento') {
+            cardToneClass = 'card-vivid-pagamento';
+            actionButtons = `
+              <button class="btn btn-edit btn-sm" onclick="openEditOrderModal('${item.id}')">✏️</button>
+              <button class="btn btn-success btn-sm" onclick="moveOrder('${item.id}', 'vir')">✅ CONFIRMAR</button>
+            `;
+          } else if (currentTab === 'vir') {
+            cardToneClass = 'card-vivid-vir';
+            actionButtons = `
+              <button class="btn btn-edit btn-sm" onclick="openEditOrderModal('${item.id}')">✏️</button>
+              <button class="btn btn-primary btn-sm" onclick="moveOrder('${item.id}', 'historico')">📥 ARQUIVAR</button>
+            `;
+          } else if (currentTab === 'historico') {
+            actionButtons = `
+              <button class="btn btn-danger btn-sm" onclick="deleteOrder('${item.id}', this)">🗑️</button>
+            `;
+          }
+
+          const deleteBtn = currentTab !== 'historico'
+            ? `<button class="btn btn-danger btn-sm" onclick="deleteOrder('${item.id}', this)">🗑️</button>`
             : '';
 
           return `
-            <div class="item-card ${vividCardClass}" data-order-id="${escapeHtml(item.id)}">
-              <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:220px;">
-                ${thumbHtml}
-                <div>
-                  <div class="item-title">
-                    <span class="mat-highlight">${escapeHtml(item.name)}</span>
-                    <span class="qty-pill">${item.qty} ${escapeHtml(formatUnitUpper(item.unit))}</span>
-                    ${totalItem > 0 ? `<span class="price-pill">TOTAL: ${formatCurrency(totalItem)}</span>` : ''}
-                    ${sentAt ? `<span class="wpp-item-sent-pill">✓ ENVIADO (${escapeHtml(sentAt)})</span>` : ''}
-                  </div>
-                  <div class="item-meta">
-                    <span class="dist-pill">${escapeHtml(item.distributor || 'GERAL')}</span>
-                    <span class="unit-price-label">UNIDADE: ${formatCurrency(item.unitPrice)}</span>
-                    ${item.updatedAt ? `<span>• ${escapeHtml(item.updatedAt)}</span>` : ''}
-                  </div>
+            <div class="item-card ${cardToneClass}" data-order-id="${escapeHtml(item.id)}">
+              <div>
+                <div class="item-title">
+                  ${thumbHtml}
+                  <span class="mat-highlight">${escapeHtml(item.name)}</span>
+                  <span class="qty-pill">${item.qty} ${escapeHtml(formatUnitUpper(item.unit))}</span>
+                  ${tot > 0 ? `<span class="price-pill">TOTAL: ${formatCurrency(tot)}</span>` : ''}
+                  ${sentPillHtml}
+                </div>
+                <div class="item-meta">
+                  <span class="dist-pill">${escapeHtml((item.distributor || 'GERAL').toUpperCase())}</span>
+                  <span class="unit-price-label">UNIDADE: ${formatCurrency(item.unitPrice)}</span>
+                  ${item.updatedAt ? `<span>📅 ${escapeHtml(item.updatedAt)}</span>` : ''}
                 </div>
               </div>
               <div class="item-actions">
-                ${buttonsHtml}
-                <button class="btn btn-edit btn-sm" onclick="openEditOrderModal('${item.id}')">✏️ EDITAR</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteOrder('${item.id}', this)">🗑️ EXCLUIR</button>
+                ${actionButtons}
+                ${deleteBtn}
               </div>
             </div>
           `;
         }).join('') + `</div>`;
-        return;
-      }
-
-      if (currentTab === 'relatorios') {
-        totalBanner.textContent = `GASTO ESTE MÊS: ${formatCurrency(gastoMes)}`;
-        const byDist = {};
-        orders.filter(o => o.status === 'historico').forEach(o => {
-          const d = o.distributor || 'GERAL';
-          byDist[d] = (byDist[d] || 0) + getOrderTotal(o);
-        });
-
-        const topMaterials = getTopOutgoingMaterials(6);
-        const topMaterialsHtml = topMaterials.length > 0
-          ? `<div class="top-materials-list">` + topMaterials.map((m, idx) => `
-              <div class="top-material-row">
-                <span>#${idx + 1} • <span class="mat-highlight">${escapeHtml(m.name)}</span></span>
-                <span class="qty-pill">SAÍDA LÍQUIDA: ${m.netQty} ${escapeHtml(formatUnitUpper(m.unit))} (${m.occurrences}x)</span>
-              </div>
-            `).join('') + `</div>`
-          : `<p style="font-size:0.85rem; color:var(--muted); margin-top:8px;">NENHUMA SAÍDA DE MATERIAL REGISTRADA AINDA.</p>`;
-
-        const distListHtml = Object.keys(byDist).length > 0
-          ? `<ul style="margin-top:10px; display:flex; flex-direction:column; gap:6px; font-weight:800; list-style:none;">` +
-            Object.keys(byDist).map(d => `<li><span class="dist-pill">${escapeHtml(d)}</span>: <strong style="color:#1e3a8a;">${formatCurrency(byDist[d])}</strong></li>`).join('') +
-            `</ul>`
-          : `<p style="font-size:0.85rem; color:var(--muted); margin-top:8px;">NENHUM GASTO PAGO REGISTRADO AINDA.</p>`;
-
-        const storageStats = getStorageUsageStats();
-
-        container.innerHTML = `
-          <div class="report-card">
-            <h3>📈 GASTOS POR DISTRIBUIDORA (HISTÓRICO PAGO)</h3>
-            ${distListHtml}
-          </div>
-
-          <div class="report-card" style="margin-top:14px;">
-            <h3>🔥 MATERIAIS QUE MAIS SAÍRAM DO ESTOQUE</h3>
-            ${topMaterialsHtml}
-          </div>
-
-          <div class="report-card" style="margin-top:14px;">
-            <h3>💾 ARMAZENAMENTO INDEXEDDB & IMAGENS</h3>
-            <p style="font-size:0.84rem; color:var(--muted); margin-top:4px;">
-              OS DADOS E AS FOTOS FICAM SALVOS NO INDEXEDDB DO NAVEGADOR E PODEM SINCRONIZAR COM SUA CONTA SUPABASE QUANDO ESTIVER ONLINE.
-            </p>
-            <div class="storage-meter-box">
-              <div class="storage-meter-header">
-                <span>🗄️ INDEXEDDB (${storageStats.photosCount} ${storageStats.photosCount === 1 ? 'FOTO' : 'FOTOS'}): ${storageStats.totalIdbMb} MB (DADOS: ${storageStats.idbDataMb} MB • FOTOS: ${storageStats.photosMb} MB)</span>
-              </div>
-              <div class="storage-quota-sub" id="storageQuotaInfo">CALCULANDO LIMITE ESTIMADO DO NAVEGADOR...</div>
-            </div>
-            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-outline btn-sm" onclick="cleanupOrphanedPhotosFromIdb(false)">🧹 LIMPAR FOTOS ÓRFÃS</button>
-              <button class="btn btn-primary btn-sm" onclick="openCloudAccountModal()">☁️ CONTA & NUVEM</button>
-              <button class="btn btn-primary btn-sm" onclick="exportBackup()">💾 GERAR BACKUP COMPLETO</button>
-            </div>
-          </div>
-        `;
-        updateStorageQuotaDisplay();
         return;
       }
 
@@ -6167,25 +5802,22 @@
           extraActions.innerHTML = `<button class="btn btn-danger btn-sm" onclick="clearAllSavedLists()">🗑️ APAGAR TODAS</button>`;
         }
         if (savedLists.length === 0) {
-          container.innerHTML = `<div class="empty-state">NENHUMA LISTA SALVA.</div>`;
+          container.innerHTML = `<div class="empty-state">NENHUMA LISTA SALVA AINDA.</div>`;
           return;
         }
-        container.innerHTML = `<div class="items-list">` + savedLists.map(l => {
-          const tot = l.items.reduce((a,i)=>a+getOrderTotal(i),0);
-          return `
-            <div class="item-card">
-              <div>
-                <div class="item-title">📑 ${escapeHtml(l.name)} <span class="price-pill">${formatCurrency(tot)}</span></div>
-                <div class="item-meta"><span>📅 ${escapeHtml(l.date)} • ${l.items.length} ITENS</span></div>
-              </div>
-              <div class="item-actions">
-                <button class="btn btn-primary btn-sm" onclick="openViewListModal('${l.id}')">👁️ VER</button>
-                <button class="btn btn-success btn-sm" onclick="restoreSavedList('${l.id}')">📥 CARREGAR</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteSavedList('${l.id}', this)">🗑️ EXCLUIR</button>
-              </div>
+        container.innerHTML = `<div class="items-list">` + savedLists.map(list => `
+          <div class="item-card">
+            <div>
+              <div class="item-title">📑 ${escapeHtml(list.name)} <span class="qty-pill">${list.items.length} ITENS</span></div>
+              <div class="item-meta"><span>📅 CRIADA EM: ${escapeHtml(list.date)}</span></div>
             </div>
-          `;
-        }).join('') + `</div>`;
+            <div class="item-actions">
+              <button class="btn btn-light btn-sm" onclick="openViewListModal('${list.id}')">👁️ VER</button>
+              <button class="btn btn-primary btn-sm" onclick="restoreSavedList('${list.id}')">📥 CARREGAR</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteSavedList('${list.id}', this)">🗑️</button>
+            </div>
+          </div>
+        `).join('') + `</div>`;
         return;
       }
 
@@ -6198,44 +5830,103 @@
           container.innerHTML = `<div class="empty-state">A LIXEIRA ESTÁ VAZIA.</div>`;
           return;
         }
-        container.innerHTML = `<div class="items-list">` + trashBin.map((item, idx) => {
-          const d = item.data || {};
-          const normOut = (item.type === 'output' || item.type === 'noted_output') ? normalizeOutputRecord(d) : null;
-          const label = item.type === 'list'
-            ? (d.name || 'LISTA')
-            : (normOut ? `SAÍDA DE ${normOut.person || 'FUNCIONÁRIO'} (${normOut.items.map(i => i.name).join(', ')})` : (d.name || 'ITEM'));
-          const subLabel = item.type === 'list'
-            ? `LISTA • ${Array.isArray(d.items) ? d.items.length : 0} ITENS`
-            : (normOut
-                ? `${item.type === 'noted_output' ? 'ANOTADO' : 'SAÍDA'} • ${normOut.items.length} ${normOut.items.length === 1 ? 'MATERIAL' : 'MATERIAIS'}`
-                : (d.distributor ? `${d.distributor} • ${d.qty || ''} ${d.unit || ''}` : (item.type === 'tool' ? `FERRAMENTA • ${d.person || ''}` : '')));
+        const typeLabels = {
+          'catalog': 'ESTOQUE / COTAÇÃO',
+          'order': 'PEDIDO / HISTÓRICO',
+          'output': 'SAÍDA DE MATERIAL',
+          'noted_output': 'ANOTADO',
+          'tool': 'FERRAMENTA',
+          'list': 'LISTA SALVA'
+        };
+
+        container.innerHTML = `<div class="items-list">` + trashBin.map((t, idx) => {
+          const itemName = t.data.name || t.data.person || t.data.title || 'ITEM';
           return `
             <div class="item-card">
               <div>
-                <div class="item-title"><span class="mat-highlight">${escapeHtml(label)}</span></div>
-                <div class="item-meta"><span>EXCLUÍDO EM ${escapeHtml(item.deletedAt)}</span> ${subLabel ? `<span>• ${escapeHtml(subLabel)}</span>` : ''}</div>
+                <div class="item-title">🗑️ <span class="mat-highlight">${escapeHtml(itemName)}</span> <span class="qty-pill">${typeLabels[t.type] || t.type}</span></div>
+                <div class="item-meta"><span>📅 EXCLUÍDO EM: ${escapeHtml(t.deletedAt || '')}</span></div>
               </div>
               <div class="item-actions">
                 <button class="btn btn-success btn-sm" onclick="restoreTrashItem(${idx}, this)">♻️ RESTAURAR</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteTrashItemPermanently(${idx}, this)">✕ EXCLUIR</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteTrashItemPermanently(${idx}, this)">❌ APAGAR</button>
               </div>
             </div>
           `;
         }).join('') + `</div>`;
+        return;
+      }
+
+      if (currentTab === 'relatorios') {
+        totalBanner.textContent = `GASTO DO MÊS: ${formatCurrency(gastoMes)}`;
+        const stats = getStorageUsageStats();
+        const topOutgoing = getTopOutgoingMaterials(6);
+
+        const topOutgoingHtml = topOutgoing.length > 0
+          ? `<div class="top-materials-list">` + topOutgoing.map((m, i) => `
+              <div class="top-material-row">
+                <span>${i + 1}. <span class="mat-highlight">${escapeHtml(m.name)}</span></span>
+                <span class="qty-pill">SAÍDA LÍQUIDA: ${m.netQty} ${escapeHtml(formatUnitUpper(m.unit))}</span>
+              </div>
+            `).join('') + `</div>`
+          : `<div style="margin-top:8px; font-size:0.84rem; font-weight:700; color:var(--muted);">NENHUMA SAÍDA DE MATERIAL REGISTRADA AINDA.</div>`;
+
+        container.innerHTML = `
+          <div class="report-card">
+            <h3>📊 RESUMO FINANCEIRO DO MÊS ATUAL</h3>
+            <p style="margin-top:8px; font-size:0.9rem; font-weight:700;">💰 TOTAL GASTO NESTE MÊS: <strong>${formatCurrency(gastoMes)}</strong></p>
+
+            <h3 style="margin-top:16px;">🔥 MATERIAIS COM MAIOR SAÍDA</h3>
+            ${topOutgoingHtml}
+
+            <h3 style="margin-top:16px;">💾 CAPACIDADE DE ARMAZENAMENTO E FOTOS</h3>
+            <div class="storage-meter-box">
+              <div class="storage-meter-header">
+                <span>🗄️ INDEXEDDB (DADOS + ${stats.photosCount} FOTOS): <strong>${stats.totalIdbMb} MB</strong></span>
+                <span>📸 FOTOS NO INDEXEDDB: <strong>${stats.photosMb} MB</strong></span>
+              </div>
+              <div class="storage-quota-sub" id="storageQuotaInfo">CALCULANDO LIMITE DO NAVEGADOR...</div>
+              <div style="margin-top:6px;">
+                <button type="button" class="btn btn-light btn-sm" onclick="cleanupOrphanedPhotosFromIdb(false)">🧹 LIMPAR FOTOS ÓRFÃS DO INDEXEDDB</button>
+              </div>
+            </div>
+
+            <h3 style="margin-top:16px;">🏢 DISTRIBUIDORAS CADASTRADAS</h3>
+            <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+              ${distributors.map(d => `
+                <div style="background:#f1f5f9; border:1px solid var(--border); padding:8px 12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                  <div>
+                    <strong>${escapeHtml(d.name)}</strong>
+                    ${d.phone ? ` • 📞 ${escapeHtml(d.phone)}` : ''}
+                    ${d.note ? ` • 📝 ${escapeHtml(d.note)}` : ''}
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button class="btn btn-light btn-sm" onclick="openDistModal('${d.id}')">✏️</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteDistributor('${d.id}')">🗑️</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        updateStorageQuotaDisplay();
       }
     }
 
     function escapeHtml(str) {
-      if (!str) return '';
-      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     async function initApp() {
-      loadSyncMetaFromStorage();
+      registerOfflineServiceWorker();
       await openPhotosDb();
+      const idbState = await loadMainStateFromIndexedDb();
       await loadAllPhotosFromIndexedDb();
 
-      const idbState = await loadMainStateFromIndexedDb();
       if (idbState && typeof idbState === 'object') {
         if (Array.isArray(idbState.orders)) orders = idbState.orders;
         if (Array.isArray(idbState.catalog)) catalog = idbState.catalog;
@@ -6252,26 +5943,10 @@
 
       await migrateLegacyCatalogPhotosToIdb();
       await saveMainStateToIndexedDb();
-
-      initSupabaseClient();
-      if (supabaseClient) {
-        try {
-          const { data } = await supabaseClient.auth.getSession();
-          currentSupabaseUser = data && data.session && data.session.user ? data.session.user : null;
-          updateCloudStatusBadge();
-          if (currentSupabaseUser && navigator.onLine !== false) {
-            await syncWithCloud(false);
-          }
-        } catch (e) {
-          updateCloudStatusBadge();
-        }
-      }
-
       updateHeaderMeta();
       updateDatalistsAndFilters();
       checkCriticalStockAlerts();
-      render();
-      registerOfflineServiceWorker();
+      switchTab('saidas');
     }
 
     initApp();
